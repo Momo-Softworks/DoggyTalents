@@ -16,12 +16,11 @@ public class ContainerPackPuppy extends Container {
 
     private EntityDog dog;
 
-    private InventoryTreatBag inventory;
+    private InventoryPackPuppy inventory;
 
     public ContainerPackPuppy(EntityPlayer player, EntityDog dog) {
         this.dog = dog;
-        this.inventory = (InventoryTreatBag) dog.objects.get("packpuppyinventory");
-        inventory.openChest();
+        this.inventory = (InventoryPackPuppy) dog.objects.get("packpuppyinventory");
         int packpuppyLevel = MathHelper.clamp_int(this.dog.talents.getLevel("packpuppy"), 0, 5);
 
         for (int j = 0; j < 3; j++) {
@@ -68,6 +67,8 @@ public class ContainerPackPuppy extends Container {
 
     @Override
     public void onContainerClosed(EntityPlayer player) {
-        this.inventory.closeChest();
+        super.onContainerClosed(player);
+        // Pack-puppy inventory is persisted via the dog's NBT (see PackPuppy#writeToNBT),
+        // so no per-close serialization is needed here.
     }
 }

@@ -20,6 +20,7 @@ import doggytalents.ModItems;
 import doggytalents.entity.EntityDog;
 import doggytalents.handler.EntityInteract;
 import doggytalents.handler.PlayerConnection;
+import doggytalents.inventory.ContainerDogInfo;
 import doggytalents.inventory.ContainerFoodBowl;
 import doggytalents.inventory.ContainerPackPuppy;
 import doggytalents.inventory.ContainerTreatBag;
@@ -66,7 +67,12 @@ public class CommonProxy implements IGuiHandler {
     @Override
     public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
 
-        if (ID == GUI_ID_DOGGY) {} else if (ID == GUI_ID_PACKPUPPY) {
+        if (ID == GUI_ID_DOGGY) {
+            Entity target = player.worldObj.getEntityByID(x);
+            if (!(target instanceof EntityDog)) return null;
+            EntityDog dog = (EntityDog) target;
+            return new ContainerDogInfo(player, dog);
+        } else if (ID == GUI_ID_PACKPUPPY) {
             Entity target = player.worldObj.getEntityByID(x);
             if (!(target instanceof EntityDog)) return null;
             EntityDog dog = (EntityDog) target;
