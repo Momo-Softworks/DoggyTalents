@@ -31,7 +31,7 @@ public class GuiPackPuppy extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        String name = inventory.getInventoryName();
+        String name = StatCollector.translateToLocal(inventory.getInventoryName());
         this.fontRendererObj.drawString(name, this.xSize / 2 - 10, 14, 4210752);
         this.fontRendererObj
             .drawString(StatCollector.translateToLocal("container.inventory"), 8, this.ySize - 95 + 2, 4210752);
@@ -52,6 +52,10 @@ public class GuiPackPuppy extends GuiContainer {
 
         int petPosX = l + 51;
         int petPosY = i1 + 75;
+        // Face the dog toward the cursor, like vanilla GuiInventory.drawEntityOnScreen.
+        float lookX = (float) petPosX - xMouse;
+        float lookY = (float) (petPosY - 50) - yMouse;
+        GL11.glEnable(GL11.GL_COLOR_MATERIAL);
         GL11.glPushMatrix();
         GL11.glTranslatef((float) petPosX, (float) petPosY, 50.0F);
         GL11.glScalef(-50.0F, 50.0F, 50.0F);
@@ -64,15 +68,17 @@ public class GuiPackPuppy extends GuiContainer {
         GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         RenderHelper.enableStandardItemLighting();
         GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float) Math.atan((double) (partialTickTime / 40.0F))) * 20.0F, 1.0F, 0.0F, 0.0F);
-        this.dog.renderYawOffset = (float) Math.atan((double) (xMouse / 40.0F)) * 20.0F;
-        this.dog.rotationYaw = (float) Math.atan((double) (xMouse / 40.0F)) * 40.0F;
-        this.dog.rotationPitch = -((float) Math.atan((double) (yMouse / 40.0F))) * 20.0F;
+        GL11.glRotatef(-((float) Math.atan((double) (lookY / 40.0F))) * 20.0F, 1.0F, 0.0F, 0.0F);
+        this.dog.renderYawOffset = (float) Math.atan((double) (lookX / 40.0F)) * 20.0F;
+        this.dog.rotationYaw = (float) Math.atan((double) (lookX / 40.0F)) * 40.0F;
+        this.dog.rotationPitch = -((float) Math.atan((double) (lookY / 40.0F))) * 20.0F;
         this.dog.rotationYawHead = this.dog.rotationYaw;
         this.dog.prevRotationYawHead = this.dog.rotationYaw;
         GL11.glTranslatef(0.0F, this.dog.yOffset, 0.0F);
         RenderManager.instance.playerViewY = 180.0F;
-        RenderManager.instance.renderEntityWithPosYaw(this.dog, 0.0D, 0.0D, 0.0D, 0.0F, partialTickTime);
+        // Fixed partialTick (1.0F) instead of the live per-frame value, otherwise the
+        // still-ticking world entity's interpolation makes the model jitter/glitch.
+        RenderManager.instance.renderEntityWithPosYaw(this.dog, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F);
         this.dog.renderYawOffset = f1;
         this.dog.rotationYaw = f2;
         this.dog.rotationPitch = f3;
